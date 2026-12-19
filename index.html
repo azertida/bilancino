@@ -106,6 +106,7 @@ const CLE = "bilancino.v2";
 const uid = () => Math.random().toString(36).slice(2, 9);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const euros = n => n.toLocaleString("fr-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
+const prixTexte = p => (+p ? euros(+p) : "");
 const nombre = v => (v === "" || isNaN(+v)) ? 0 : +v;
 
 function exemple() {
@@ -174,6 +175,7 @@ const INTRO = `<div class="carte intro tete">
   <p>Pour ta propre décision, touche <strong>+ Nouvelle</strong> en haut, puis <strong>+ Question</strong>. Envie de voir d'abord comment ça marche ? Ouvre l'exemple, tu pourras le supprimer ensuite.</p>
   <p><button data-act="exemple">Voir un exemple</button></p>
   <p class="aide">Tes décisions restent sur ce téléphone. Pour les garder ou les transférer, exporte-les avec le menu ⋯.</p>
+  <p><strong>Attention :</strong> si tu retires Bilancino de l'écran d'accueil, tes décisions sont effacées. Fais d'abord un <strong>Tout exporter</strong> (menu ⋯).</p>
   <button class="principal" data-act="introVue">J'ai compris</button>
 </div>`;
 
@@ -188,15 +190,15 @@ function carteQuestion(q) {
       <div class="deux">
         <div><label>Option de gauche</label><input type="text" value="${esc(q.a.nom)}" data-act="nomA" data-q="${q.id}"></div>
         <div><label>Option de droite</label><input type="text" value="${esc(q.b.nom)}" data-act="nomB" data-q="${q.id}"></div>
-        <div><label>Prix (€)</label><input type="number" inputmode="decimal" step="any" value="${q.a.prix}" data-act="prixA" data-q="${q.id}"></div>
-        <div><label>Prix (€)</label><input type="number" inputmode="decimal" step="any" value="${q.b.prix}" data-act="prixB" data-q="${q.id}"></div>
+        <div><label>Prix (€, facultatif)</label><input type="number" inputmode="decimal" step="any" value="${q.a.prix}" data-act="prixA" data-q="${q.id}"></div>
+        <div><label>Prix (€, facultatif)</label><input type="number" inputmode="decimal" step="any" value="${q.b.prix}" data-act="prixB" data-q="${q.id}"></div>
       </div>
       <div><button class="danger" data-act="supQ" data-q="${q.id}">Supprimer cette question</button></div>
     </div>`;
   }
   h += `<div class="plateaux">
-      <div class="plateau ${choisiA ? "choisi" : ""}"><div class="nom">${esc(q.a.nom)}</div><div class="px">${euros(q.a.prix)}</div></div>
-      <div class="plateau droite ${choisiB ? "choisi" : ""}"><div class="nom">${esc(q.b.nom)}</div><div class="px">${euros(q.b.prix)}</div></div>
+      <div class="plateau ${choisiA ? "choisi" : ""}"><div class="nom">${esc(q.a.nom)}</div><div class="px">${prixTexte(q.a.prix)}</div></div>
+      <div class="plateau droite ${choisiB ? "choisi" : ""}"><div class="nom">${esc(q.b.nom)}</div><div class="px">${prixTexte(q.b.prix)}</div></div>
     </div>
     <div class="zoneBalance">${balanceSVG(q.penche)}</div>
     <input type="range" min="-5" max="5" step="1" value="${q.penche}" data-act="penche" data-q="${q.id}" aria-label="De quel côté penches-tu ?">
@@ -217,7 +219,12 @@ function resultat(d) {
     return `<li>${esc(q.nom)} : <strong>${esc(o.nom)}</strong>${leger}</li>`;
   }).join("");
   const net = brut * (1 - remise), ecart = (brut - minBrut) * (1 - remise);
+  const avecPrix = d.questions.some(q => +q.a.prix || +q.b.prix);
   let h = `<div class="carte resultat tete" id="resultat"><h2>Ton choix</h2><ul>${lignes}</ul>`;
+  if (!avecPrix) {
+    if (aTrancher) h += `<div class="aide">${aTrancher === d.questions.length ? "Fais pencher les balances pour voir ton choix." : `Encore ${aTrancher} question${aTrancher > 1 ? "s" : ""} à trancher.`}</div>`;
+    return h + `</div>`;
+  }
   if (aTrancher === d.questions.length) {
     h += `<p class="aide" style="margin:0">Fais pencher les balances pour voir ton total.</p>`;
   } else {
@@ -298,8 +305,8 @@ contenu.addEventListener("input", e => {
   sauver();
   if (q && a.act !== "nomQ") {
     const carte = t.closest(".question"), [pa, pb] = carte.querySelectorAll(".plateau");
-    pa.querySelector(".nom").textContent = q.a.nom; pa.querySelector(".px").textContent = euros(q.a.prix);
-    pb.querySelector(".nom").textContent = q.b.nom; pb.querySelector(".px").textContent = euros(q.b.prix);
+    pa.querySelector(".nom").textContent = q.a.nom; pa.querySelector(".px").textContent = prixTexte(q.a.prix);
+    pb.querySelector(".nom").textContent = q.b.nom; pb.querySelector(".px").textContent = prixTexte(q.b.prix);
     carte.querySelector(".verdict").innerHTML = verdict(q);
   }
   if (a.act !== "remise") rafraichirResultat(d);
