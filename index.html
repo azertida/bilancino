@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bilancino</title>
+<meta name="theme-color" content="#E8D7A6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bilancino">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --fond: #E8D7A6;
+    --carte: #F5EBCB;
+    --ocre: #7B5617;
+    --ocre-clair: #DCC27F;
+    --texte: #3A2B12;
+    --doux: #6B5530;
+    --bord: #CDB57A;
+    --rouge: #9A3B22;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fond); color: var(--texte);
+    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--fond);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--bord); }
+  .titre { display: flex; align-items: center; gap: 8px; }
+  .titre h1 { font-size: 22px; margin: 0; flex: 1; letter-spacing: .5px; }
+  .titre h1 span { color: var(--ocre); }
+  .dossier { display: flex; gap: 8px; margin-top: 8px; }
+  select, input[type=text], input[type=number] {
+    font: inherit; color: inherit; background: var(--carte); border: 1px solid var(--bord);
+    border-radius: 10px; padding: 8px 10px; width: 100%; }
+  select { flex: 1; }
+  button { font: inherit; border: 1px solid var(--bord); background: var(--carte); color: var(--texte);
+    border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  button.principal { background: var(--ocre); border-color: var(--ocre); color: #fff; }
+  button.lien { border: none; background: none; color: var(--ocre); padding: 6px 4px; }
+  button.danger { color: var(--rouge); }
+  main { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
+  .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .ligne { display: flex; gap: 8px; align-items: center; }
+  .ligne > input[type=text] { flex: 1; }
+  .etiquette { color: var(--doux); margin: 10px 0 4px; }
+  .puces { display: flex; flex-wrap: wrap; gap: 6px; }
+  .puce { border-radius: 999px; padding: 5px 12px; border: 1px solid var(--bord); background: var(--fond); }
+  .puce.on { background: var(--ocre-clair); border-color: var(--ocre); }
+  .variante { border-top: 1px dashed var(--bord); padding-top: 10px; margin-top: 10px; }
+  .prix { width: 120px !important; flex: none; }
+  .reglette { margin: 8px 0; }
+  .reglette .haut { display: flex; justify-content: space-between; }
+  .reglette .valeur { font-weight: 600; color: var(--ocre); min-width: 2ch; text-align: right; }
+  input[type=range] { width: 100%; accent-color: var(--ocre); height: 32px; }
+  .aide { color: var(--doux); }
+  .rang { display: flex; gap: 12px; align-items: flex-start; }
+  .rang .num { font-weight: 700; color: var(--ocre); min-width: 2ch; }
+  .rang .corps { flex: 1; }
+  .rang .score { font-weight: 700; font-size: 20px; }
+  .barre { height: 8px; border-radius: 4px; background: var(--ocre-clair); margin: 6px 0; overflow: hidden; }
+  .barre > div { height: 100%; background: var(--ocre); }
+  .hors { opacity: .5; }
+  details summary { cursor: pointer; color: var(--ocre); }
+  details ul { margin: 6px 0 0; padding-left: 20px; }
+  .tete { background: var(--ocre-clair); border-color: var(--ocre); }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--carte);
+    border-top: 1px solid var(--bord); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+  nav button { flex: 1; border: none; border-radius: 0; background: none; padding: 12px 4px; color: var(--doux); }
+  nav button.actif { color: var(--ocre); font-weight: 700; }
+  .vide { text-align: center; color: var(--doux); padding: 30px 10px; }
+  .menu { display: none; }
+  .menu.ouvert { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="titre">
+    <h1>Bilan<span>cino</span></h1>
+    <button id="btnMenu" aria-label="Menu">⋯</button>
+  </div>
+  <div class="dossier">
+    <select id="choixDossier" aria-label="Décision"></select>
+    <button id="btnNouveau">+ Nouvelle</button>
+  </div>
+  <div class="menu carte" id="menu" style="margin:10px 0 0">
+    <div class="ligne" style="flex-wrap:wrap">
+      <button id="btnRenommer">Renommer</button>
+      <button id="btnExporter">Exporter</button>
+      <button id="btnImporter">Importer</button>
+      <button id="btnSupprimer" class="danger">Supprimer</button>
+    </div>
+    <input type="file" id="fichier" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<main id="contenu"></main>
+
+<nav>
+  <button data-onglet="choix">Choix</button>
+  <button data-onglet="criteres">Critères</button>
+  <button data-onglet="classement">Classement</button>
+</nav>
+
+<script>
+"use strict";
+const CLE = "bilancino.v1";
+const LIMITE_COMBIS = 5000;
+const LIMITE_AFFICHAGE = 200;
+
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const euros = n => n.toLocaleString("fr-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
+
+function exemple() {
+  const confort = uid(), finesse = uid(), coeur = uid();
+  return {
+    id: uid(), nom: "Lunettes progressives",
+    criteres: [
+      { id: confort, nom: "Confort de vision", poids: 8 },
+      { id: finesse, nom: "Finesse des verres", poids: 4 },
+      { id: coeur, nom: "Coup de cœur", poids: 7 }
+    ],
+    prix: { poids: 5, remise: 25, plafond: null },
+    dimensions: [
+      { id: uid(), nom: "Verres", criteres: [confort], variantes: [
+        { id: uid(), nom: "MySelf Profile", prix: 1540, notes: { [confort]: 9 } },
+        { id: uid(), nom: "Génération précédente", prix: 1320, notes: { [confort]: 7 } }
+      ]},
+      { id: uid(), nom: "Indice", criteres: [finesse], variantes: [
+        { id: uid(), nom: "1,67", prix: 0, notes: { [finesse]: 9 } },
+        { id: uid(), nom: "1,6 (prix à demander)", prix: 0, notes: { [finesse]: 7 } }
+      ]},
+      { id: uid(), nom: "Monture", criteres: [coeur], variantes: [
+        { id: uid(), nom: "Montblanc", prix: 433, notes: { [coeur]: 10 } },
+        { id: uid(), nom: "Autre monture", prix: 250, notes: { [coeur]: 5 } }
+      ]}
+    ]
+  };
+}
+
+function vierge(nom) {
+  const c = uid();
+  return {
+    id: uid(), nom,
+    criteres: [{ id: c, nom: "Qualité", poids: 5 }],
+    prix: { poids: 5, remise: 0, plafond: null },
+    dimensions: [{ id: uid(), nom: "Dimension 1", criteres: [c], variantes: [
+      { id: uid(), nom: "Variante A", prix: 0, notes: { [c]: 5 } },
+      { id: uid(), nom: "Variante B", prix: 0, notes: { [c]: 5 } }
+    ]}]
+  };
+}
+
+let etat;
+try { etat = JSON.parse(localStorage.getItem(CLE)); } catch (e) { etat = null; }
+if (!etat || !Array.isArray(etat.decisions) || !etat.decisions.length) {
+  const d = exemple();
+  etat = { decisions: [d], courante: d.id, onglet: "choix" };
+}
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} };
+const dec = () => etat.decisions.find(d => d.id === etat.courante) || etat.decisions[0];
+
+/* ---------- Calcul ---------- */
+function calculer(d) {
+  const dims = d.dimensions.filter(x => x.variantes.length);
+  if (!dims.length) return { combis: [], total: 0 };
+  const total = dims.reduce((n, x) => n * x.variantes.length, 1);
+  if (total > LIMITE_COMBIS) return { combis: [], total, tropGrand: true };
+
+  let combis = [[]];
+  for (const dim of dims) {
+    const suivant = [];
+    for (const c of combis) for (const v of dim.variantes) suivant.push([...c, { dim, v }]);
+    combis = suivant;
+  }
+  const remise = Math.min(Math.max(+d.prix.remise || 0, 0), 100) / 100;
+  const res = combis.map(choix => {
+    const brut = choix.reduce((s, x) => s + (+x.v.prix || 0), 0);
+    const parCritere = {};
+    for (const cr of d.criteres) {
+      const notes = choix.filter(x => x.dim.criteres.includes(cr.id))
+        .map(x => +(x.v.notes[cr.id] ?? 5));
+      if (notes.length) parCritere[cr.id] = notes.reduce((a, b) => a + b, 0) / notes.length;
+    }
+    return { choix, brut, net: brut * (1 - remise), parCritere };
+  });
+  const nets = res.map(r => r.net);
+  const min = Math.min(...nets), max = Math.max(...nets);
+  for (const r of res) {
+    r.notePrix = max === min ? 10 : (max - r.net) / (max - min) * 10;
+    let somme = 0, poids = 0;
+    for (const cr of d.criteres) {
+      if (r.parCritere[cr.id] === undefined || !cr.poids) continue;
+      somme += cr.poids * r.parCritere[cr.id]; poids += +cr.poids;
+    }
+    if (d.prix.poids > 0) { somme += d.prix.poids * r.notePrix; poids += +d.prix.poids; }
+    r.score = poids ? somme / poids : 0;
+    r.horsBudget = d.prix.plafond > 0 && r.net > d.prix.plafond;
+  }
+  res.sort((a, b) => (a.horsBudget - b.horsBudget) || (b.score - a.score) || (a.net - b.net));
+  return { combis: res, total };
+}
+
+/* ---------- Rendu ---------- */
+const contenu = document.getElementById("contenu");
+
+function reglette(libelle, valeur, attrs) {
+  return `<div class="reglette"><div class="haut"><span>${esc(libelle)}</span><span class="valeur">${valeur}</span></div>
+    <input type="range" min="0" max="10" step="1" value="${valeur}" ${attrs}></div>`;
+}
+
+function rendreChoix(d) {
+  let h = `<p class="aide">Chaque dimension est un choix à faire. L'appli combine une variante de chaque dimension.</p>`;
+  for (const dim of d.dimensions) {
+    h += `<div class="carte">
+      <div class="ligne"><input type="text" value="${esc(dim.nom)}" data-act="nomDim" data-dim="${dim.id}" aria-label="Nom de la dimension">
+        <button class="danger" data-act="supDim" data-dim="${dim.id}" aria-label="Supprimer la dimension">✕</button></div>
+      <div class="etiquette">Critères concernés</div>
+      <div class="puces">${d.criteres.map(cr =>
+        `<button class="puce ${dim.criteres.includes(cr.id) ? "on" : ""}" data-act="basculer" data-dim="${dim.id}" data-cr="${cr.id}">${esc(cr.nom)}</button>`).join("") || `<span class="aide">Ajoute d'abord des critères.</span>`}</div>`;
+    for (const v of dim.variantes) {
+      h += `<div class="variante">
+        <div class="ligne"><input type="text" value="${esc(v.nom)}" data-act="nomVar" data-dim="${dim.id}" data-var="${v.id}" aria-label="Nom de la variante">
+          <button class="danger" data-act="supVar" data-dim="${dim.id}" data-var="${v.id}" aria-label="Supprimer la variante">✕</button></div>
+        <div class="ligne" style="margin-top:8px"><span class="aide" style="flex:1">Prix (€)</span>
+          <input class="prix" type="number" inputmode="decimal" step="any" value="${v.prix}" data-act="prixVar" data-dim="${dim.id}" data-var="${v.id}"></div>
+        ${d.criteres.filter(cr => dim.criteres.includes(cr.id)).map(cr =>
+          reglette(cr.nom, v.notes[cr.id] ?? 5, `data-act="note" data-dim="${dim.id}" data-var="${v.id}" data-cr="${cr.id}"`)).join("")}
+      </div>`;
+    }
+    h += `<button class="lien" data-act="ajVar" data-dim="${dim.id}">+ Variante</button></div>`;
+  }
+  h += `<button class="principal" data-act="ajDim">+ Dimension</button>`;
+  return h;
+}
+
+function apercu(d) {
+  const { combis, tropGrand } = calculer(d);
+  if (tropGrand || !combis.length) return "";
+  const r = combis[0];
+  return `<div class="carte tete" id="apercu"><div class="aide">En tête en ce moment</div>
+    <div><strong>${r.choix.map(x => esc(x.v.nom)).join(" + ")}</strong></div>
+    <div>${r.score.toFixed(1)} / 10 · ${euros(r.net)}</div></div>`;
+}
+
+function rendreCriteres(d) {
+  let h = `<div id="zoneApercu">${apercu(d)}</div>
+    <p class="aide">Chaque réglette dit à quel point le critère compte pour toi : 0 = peu importe, 10 = essentiel.</p>`;
+  for (const cr of d.criteres) {
+    h += `<div class="carte">
+      <div class="ligne"><input type="text" value="${esc(cr.nom)}" data-act="nomCr" data-cr="${cr.id}" aria-label="Nom du critère">
+        <button class="danger" data-act="supCr" data-cr="${cr.id}" aria-label="Supprimer le critère">✕</button></div>
+      ${reglette("Importance", cr.poids, `data-act="poids" data-cr="${cr.id}"`)}</div>`;
+  }
+  h += `<button class="lien" data-act="ajCr">+ Critère</button>
+    <div class="carte" style="margin-top:10px"><strong>Prix</strong>
+      <p class="aide" style="margin:4px 0">Calculé tout seul : la combinaison la moins chère vaut 10, la plus chère 0.</p>
+      ${reglette("Importance", d.prix.poids, `data-act="poidsPrix"`)}
+      <div class="ligne"><span style="flex:1">Remise (%)</span>
+        <input class="prix" type="number" inputmode="decimal" min="0" max="100" step="any" value="${d.prix.remise || 0}" data-act="remise"></div>
+      <div class="ligne" style="margin-top:8px"><span style="flex:1">Budget max (€)</span>
+        <input class="prix" type="number" inputmode="decimal" min="0" step="any" value="${d.prix.plafond ?? ""}" placeholder="aucun" data-act="plafond"></div>
+    </div>`;
+  return h;
+}
+
+function rendreClassement(d) {
+  const { combis, total, tropGrand } = calculer(d);
+  if (tropGrand) return `<div class="vide">${total.toLocaleString("fr-BE")} combinaisons, c'est trop.<br>Retire quelques variantes (maximum ${LIMITE_COMBIS.toLocaleString("fr-BE")}).</div>`;
+  if (!combis.length) return `<div class="vide">Ajoute des dimensions et des variantes pour voir le classement.</div>`;
+  const nomCr = Object.fromEntries(d.criteres.map(c => [c.id, c.nom]));
+  let h = `<p class="aide">${total} combinaison${total > 1 ? "s" : ""}${d.prix.remise ? ` · remise de ${d.prix.remise} % incluse` : ""}</p>`;
+  combis.slice(0, LIMITE_AFFICHAGE).forEach((r, i) => {
+    h += `<div class="carte ${r.horsBudget ? "hors" : ""}"><div class="rang">
+      <div class="num">${i + 1}</div>
+      <div class="corps">
+        <div><strong>${r.choix.map(x => esc(x.v.nom)).join(" + ")}</strong></div>
+        <div class="barre"><div style="width:${(r.score * 10).toFixed(0)}%"></div></div>
+        <div>${euros(r.net)}${d.prix.remise ? ` <span class="aide">(au lieu de ${euros(r.brut)})</span>` : ""}${r.horsBudget ? ` · <span style="color:var(--rouge)">hors budget</span>` : ""}</div>
+        <details><summary>Détail</summary><ul>
+          ${Object.entries(r.parCritere).map(([id, n]) => `<li>${esc(nomCr[id])} : ${n.toFixed(1)}</li>`).join("")}
+          <li>Prix : ${r.notePrix.toFixed(1)}</li></ul></details>
+      </div>
+      <div class="score">${r.score.toFixed(1)}</div></div></div>`;
+  });
+  if (combis.length > LIMITE_AFFICHAGE) h += `<p class="aide">Seules les ${LIMITE_AFFICHAGE} premières sont affichées.</p>`;
+  return h;
+}
+
+function rendre() {
+  const d = dec();
+  const sel = document.getElementById("choixDossier");
+  sel.innerHTML = etat.decisions.map(x => `<option value="${x.id}" ${x.id === d.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("actif", b.dataset.onglet === etat.onglet));
+  const y = window.scrollY;
+  contenu.innerHTML = etat.onglet === "criteres" ? rendreCriteres(d)
+    : etat.onglet === "classement" ? rendreClassement(d) : rendreChoix(d);
+  window.scrollTo(0, y);
+}
+
+/* ---------- Actions ---------- */
+const trouverDim = (d, id) => d.dimensions.find(x => x.id === id);
+const trouverVar = (dim, id) => dim.variantes.find(x => x.id === id);
+const nombre = v => v === "" ? null : (isNaN(+v) ? 0 : +v);
+
+contenu.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const d = dec(), a = b.dataset, dim = a.dim && trouverDim(d, a.dim);
+  switch (a.act) {
+    case "ajDim": {
+      const n = d.dimensions.length + 1;
+      d.dimensions.push({ id: uid(), nom: "Dimension " + n, criteres: [], variantes: [
+        { id: uid(), nom: "Variante A", prix: 0, notes: {} }] });
+      break;
+    }
+    case "supDim":
+      if (!confirm(`Supprimer « ${dim.nom} » et ses variantes ?`)) return;
+      d.dimensions = d.dimensions.filter(x => x !== dim); break;
+    case "ajVar":
+      dim.variantes.push({ id: uid(), nom: "Variante " + String.fromCharCode(65 + dim.variantes.length % 26), prix: 0, notes: {} }); break;
+    case "supVar": {
+      const v = trouverVar(dim, a.var);
+      if (!confirm(`Supprimer « ${v.nom} » ?`)) return;
+      dim.variantes = dim.variantes.filter(x => x !== v); break;
+    }
+    case "basculer":
+      dim.criteres = dim.criteres.includes(a.cr) ? dim.criteres.filter(x => x !== a.cr) : [...dim.criteres, a.cr]; break;
+    case "ajCr":
+      d.criteres.push({ id: uid(), nom: "Nouveau critère", poids: 5 }); break;
+    case "supCr": {
+      const cr = d.criteres.find(x => x.id === a.cr);
+      if (!confirm(`Supprimer le critère « ${cr.nom} » ?`)) return;
+      d.criteres = d.criteres.filter(x => x !== cr);
+      d.dimensions.forEach(x => { x.criteres = x.criteres.filter(c => c !== cr.id); x.variantes.forEach(v => delete v.notes[cr.id]); });
+      break;
+    }
+    default: return;
+  }
+  sauver(); rendre();
+});
+
+contenu.addEventListener("input", e => {
+  const t = e.target, a = t.dataset; if (!a.act) return;
+  const d = dec(), dim = a.dim && trouverDim(d, a.dim), v = dim && a.var && trouverVar(dim, a.var);
+  switch (a.act) {
+    case "nomDim": dim.nom = t.value; break;
+    case "nomVar": v.nom = t.value; break;
+    case "prixVar": v.prix = nombre(t.value) ?? 0; break;
+    case "note": v.notes[a.cr] = +t.value; break;
+    case "nomCr": d.criteres.find(x => x.id === a.cr).nom = t.value; break;
+    case "poids": d.criteres.find(x => x.id === a.cr).poids = +t.value; break;
+    case "poidsPrix": d.prix.poids = +t.value; break;
+    case "remise": d.prix.remise = Math.min(Math.max(nombre(t.value) ?? 0, 0), 100); break;
+    case "plafond": d.prix.plafond = nombre(t.value); break;
+    default: return;
+  }
+  if (t.type === "range") t.closest(".reglette").querySelector(".valeur").textContent = t.value;
+  sauver();
+  const zone = document.getElementById("zoneApercu");
+  if (zone) zone.innerHTML = apercu(d);
+});
+
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  etat.onglet = b.dataset.onglet; sauver(); window.scrollTo(0, 0); rendre();
+}));
+
+document.getElementById("choixDossier").addEventListener("change", e => {
+  etat.courante = e.target.value; sauver(); rendre();
+});
+document.getElementById("btnNouveau").addEventListener("click", () => {
+  const nom = prompt("Nom de la nouvelle décision :", "Nouvelle décision");
+  if (!nom) return;
+  const d = vierge(nom.trim()); etat.decisions.push(d); etat.courante = d.id; etat.onglet = "choix";
+  sauver(); rendre();
+});
+const menu = document.getElementById("menu");
+document.getElementById("btnMenu").addEventListener("click", () => menu.classList.toggle("ouvert"));
+document.getElementById("btnRenommer").addEventListener("click", () => {
+  const d = dec(), nom = prompt("Nouveau nom :", d.nom);
+  if (nom) { d.nom = nom.trim(); sauver(); rendre(); }
+});
+document.getElementById("btnSupprimer").addEventListener("click", () => {
+  const d = dec();
+  if (!confirm(`Supprimer la décision « ${d.nom} » ? Pense à l'exporter avant si tu veux la garder.`)) return;
+  etat.decisions = etat.decisions.filter(x => x !== d);
+  if (!etat.decisions.length) etat.decisions.push(vierge("Nouvelle décision"));
+  etat.courante = etat.decisions[0].id; sauver(); menu.classList.remove("ouvert"); rendre();
+});
+document.getElementById("btnExporter").addEventListener("click", () => {
+  const d = dec();
+  const blob = new Blob([JSON.stringify({ appli: "Bilancino", version: 1, decision: d }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "bilancino-" + d.nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-").toLowerCase() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+const fichier = document.getElementById("fichier");
+document.getElementById("btnImporter").addEventListener("click", () => fichier.click());
+fichier.addEventListener("change", async () => {
+  const f = fichier.files[0]; fichier.value = ""; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const d = data.decision || data;
+    if (!Array.isArray(d.dimensions) || !Array.isArray(d.criteres)) throw new Error();
+    d.prix = Object.assign({ poids: 5, remise: 0, plafond: null }, d.prix);
+    d.id = uid();
+    if (etat.decisions.some(x => x.nom === d.nom)) d.nom += " (importée)";
+    etat.decisions.push(d); etat.courante = d.id; etat.onglet = "classement";
+    sauver(); menu.classList.remove("ouvert"); rendre();
+  } catch (e) { alert("Ce fichier n'est pas une décision Bilancino."); }
+});
+
+rendre();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
