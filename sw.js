@@ -1,4 +1,4 @@
-const CACHE = "bilancino-v6";
+const CACHE = "bilancino-v7";
 const FICHIERS = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

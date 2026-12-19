@@ -214,7 +214,8 @@ function resultat(d) {
     if (!q.penche) { aTrancher++; return `<li>${esc(q.nom)} : <em class="aide">à trancher</em></li>`; }
     const o = q.penche < 0 ? q.a : q.b;
     brut += +o.prix || 0;
-    return `<li>${esc(q.nom)} : <strong>${esc(o.nom)}</strong></li>`;
+    const leger = Math.abs(q.penche) <= 2 ? ` <span class="aide">(hésitation)</span>` : "";
+    return `<li>${esc(q.nom)} : <strong>${esc(o.nom)}</strong>${leger}</li>`;
   }).join("");
   const net = brut * (1 - remise), ecart = (brut - minBrut) * (1 - remise);
   let h = `<div class="carte resultat tete" id="resultat"><h2>Ton choix</h2><ul>${lignes}</ul>`;
