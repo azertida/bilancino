@@ -25,7 +25,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--fond); color: var(--texte);
     font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
-  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   header { position: sticky; top: 0; z-index: 5; background: var(--fond);
     padding: calc(10px + env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--bord); }
   .titre { display: flex; align-items: center; gap: 8px; }
@@ -34,7 +34,7 @@
   .dossier { display: flex; gap: 8px; margin-top: 8px; }
   select, input[type=text], input[type=number] {
     font: inherit; color: inherit; background: var(--carte); border: 1px solid var(--bord);
-    border-radius: 10px; padding: 8px 10px; width: 100%; }
+    border-radius: 10px; padding: 8px 10px; width: 100%; min-width: 0; }
   select { flex: 1; }
   button { font: inherit; border: 1px solid var(--bord); background: var(--carte); color: var(--texte);
     border-radius: 10px; padding: 8px 12px; cursor: pointer; }
@@ -43,39 +43,33 @@
   button.danger { color: var(--rouge); }
   main { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
   .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-  .ligne { display: flex; gap: 8px; align-items: center; }
-  .ligne > input[type=text] { flex: 1; }
-  .etiquette { color: var(--doux); margin: 10px 0 4px; }
-  .puces { display: flex; flex-wrap: wrap; gap: 6px; }
-  .puce { border-radius: 999px; padding: 5px 12px; border: 1px solid var(--bord); background: var(--fond); }
-  .puce.on { background: var(--ocre-clair); border-color: var(--ocre); }
-  .variante { border-top: 1px dashed var(--bord); padding-top: 10px; margin-top: 10px; }
-  .prix { width: 120px !important; flex: none; }
-  .reglette { margin: 8px 0; }
-  .reglette .haut { display: flex; justify-content: space-between; }
-  .reglette .valeur { font-weight: 600; color: var(--ocre); min-width: 2ch; text-align: right; }
-  input[type=range] { width: 100%; accent-color: var(--ocre); height: 32px; }
-  .aide { color: var(--doux); }
-  .rang { display: flex; gap: 12px; align-items: flex-start; }
-  .rang .num { font-weight: 700; color: var(--ocre); min-width: 2ch; }
-  .rang .corps { flex: 1; }
-  .rang .score { font-weight: 700; font-size: 20px; }
-  .barre { height: 8px; border-radius: 4px; background: var(--ocre-clair); margin: 6px 0; overflow: hidden; }
-  .barre > div { height: 100%; background: var(--ocre); }
-  .hors { opacity: .5; }
-  details summary { cursor: pointer; color: var(--ocre); }
-  details ul { margin: 6px 0 0; padding-left: 20px; }
   .tete { background: var(--ocre-clair); border-color: var(--ocre); }
-  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--carte);
-    border-top: 1px solid var(--bord); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
-  nav button { flex: 1; border: none; border-radius: 0; background: none; padding: 12px 4px; color: var(--doux); }
-  nav button.actif { color: var(--ocre); font-weight: 700; }
-  .vide { text-align: center; color: var(--doux); padding: 30px 10px; }
+  .aide { color: var(--doux); }
+  .ligne { display: flex; gap: 8px; align-items: center; }
   .menu { display: none; }
   .menu.ouvert { display: block; }
+
+  .question .entete { display: flex; align-items: center; gap: 8px; }
+  .question .entete h2 { font-size: 19px; margin: 0; flex: 1; }
+  .plateaux { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
+  .plateau { flex: 1; padding: 6px 8px; border-radius: 10px; border: 1px solid transparent; }
+  .plateau.droite { text-align: right; }
+  .plateau.choisi { background: var(--ocre-clair); border-color: var(--ocre); }
+  .plateau .nom { font-weight: 600; }
+  .plateau .px { color: var(--doux); }
+  svg.balance { display: block; width: 100%; height: 56px; margin: 4px 0 -4px; }
+  input[type=range] { width: 100%; accent-color: var(--ocre); height: 32px; }
+  .verdict { text-align: center; color: var(--doux); }
+  .verdict strong { color: var(--ocre); }
+
+  .edition { margin-top: 10px; display: grid; gap: 8px; }
+  .edition .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .edition label { color: var(--doux); font-size: 15px; display: block; margin-bottom: 2px; }
+
+  .resultat h2 { font-size: 19px; margin: 0 0 8px; }
+  .resultat ul { margin: 0 0 8px; padding-left: 20px; }
+  .resultat .total { font-size: 22px; font-weight: 700; }
   .intro h2 { font-size: 19px; margin: 0 0 6px; }
-  .intro ol { padding-left: 22px; margin: 8px 0; }
-  .intro li { margin-bottom: 6px; }
   .intro p { margin: 6px 0; }
 </style>
 </head>
@@ -94,8 +88,8 @@
       <button id="btnRenommer">Renommer</button>
       <button id="btnDupliquer">Dupliquer</button>
       <button id="btnExporter">Exporter</button>
-      <button id="btnAide">Mode d'emploi</button>
       <button id="btnImporter">Importer</button>
+      <button id="btnAide">Mode d'emploi</button>
       <button id="btnSupprimer" class="danger">Supprimer</button>
     </div>
     <input type="file" id="fichier" accept="application/json,.json" hidden>
@@ -104,259 +98,173 @@
 
 <main id="contenu"></main>
 
-<nav>
-  <button data-onglet="choix">Choix</button>
-  <button data-onglet="criteres">Critères</button>
-  <button data-onglet="classement">Classement</button>
-</nav>
-
 <script>
 "use strict";
-const CLE = "bilancino.v1";
-const LIMITE_COMBIS = 5000;
-const LIMITE_AFFICHAGE = 200;
+const CLE = "bilancino.v2";
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const euros = n => n.toLocaleString("fr-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
+const nombre = v => (v === "" || isNaN(+v)) ? 0 : +v;
 
 function exemple() {
-  const confort = uid(), finesse = uid(), coeur = uid();
   return {
-    id: uid(), nom: "Lunettes progressives",
-    criteres: [
-      { id: confort, nom: "Confort de vision", poids: 8 },
-      { id: finesse, nom: "Finesse des verres", poids: 4 },
-      { id: coeur, nom: "Coup de cœur", poids: 7 }
-    ],
-    prix: { poids: 5, remise: 25, plafond: null },
-    dimensions: [
-      { id: uid(), nom: "Verres", criteres: [confort], variantes: [
-        { id: uid(), nom: "MySelf Profile", prix: 1540, notes: { [confort]: 9 } },
-        { id: uid(), nom: "Génération précédente", prix: 1320, notes: { [confort]: 7 } }
-      ]},
-      { id: uid(), nom: "Indice", criteres: [finesse], variantes: [
-        { id: uid(), nom: "1,67", prix: 0, notes: { [finesse]: 9 } },
-        { id: uid(), nom: "1,6 (prix à demander)", prix: 0, notes: { [finesse]: 7 } }
-      ]},
-      { id: uid(), nom: "Monture", criteres: [coeur], variantes: [
-        { id: uid(), nom: "Montblanc", prix: 433, notes: { [coeur]: 10 } },
-        { id: uid(), nom: "Autre monture", prix: 250, notes: { [coeur]: 5 } }
-      ]}
+    id: uid(), nom: "Lunettes progressives", remise: 25,
+    questions: [
+      { id: uid(), nom: "Verres", a: { nom: "MySelf Profile", prix: 1540 }, b: { nom: "Génération précédente", prix: 1320 }, penche: 0 },
+      { id: uid(), nom: "Indice", a: { nom: "1,67", prix: 0 }, b: { nom: "1,6", prix: 0 }, penche: 0 },
+      { id: uid(), nom: "Monture", a: { nom: "Montblanc", prix: 433 }, b: { nom: "Autre monture", prix: 0 }, penche: 0 }
     ]
   };
 }
-
 function vierge(nom) {
-  const c = uid();
-  return {
-    id: uid(), nom,
-    criteres: [{ id: c, nom: "Qualité", poids: 5 }],
-    prix: { poids: 5, remise: 0, plafond: null },
-    dimensions: [{ id: uid(), nom: "Dimension 1", criteres: [c], variantes: [
-      { id: uid(), nom: "Variante A", prix: 0, notes: { [c]: 5 } },
-      { id: uid(), nom: "Variante B", prix: 0, notes: { [c]: 5 } }
-    ]}]
-  };
+  return { id: uid(), nom, remise: 0, questions: [nouvelleQuestion()] };
+}
+function nouvelleQuestion() {
+  return { id: uid(), nom: "Nouvelle question", a: { nom: "Option A", prix: 0 }, b: { nom: "Option B", prix: 0 }, penche: 0, edition: true };
 }
 
 let etat;
 try { etat = JSON.parse(localStorage.getItem(CLE)); } catch (e) { etat = null; }
 if (!etat || !Array.isArray(etat.decisions) || !etat.decisions.length) {
   const d = exemple();
-  etat = { decisions: [d], courante: d.id, onglet: "choix" };
+  etat = { decisions: [d], courante: d.id, introVue: false };
 }
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} };
 const dec = () => etat.decisions.find(d => d.id === etat.courante) || etat.decisions[0];
+const trouverQ = (d, id) => d.questions.find(q => q.id === id);
 
-/* ---------- Calcul ---------- */
-function calculer(d) {
-  const dims = d.dimensions.filter(x => x.variantes.length);
-  if (!dims.length) return { combis: [], total: 0 };
-  const total = dims.reduce((n, x) => n * x.variantes.length, 1);
-  if (total > LIMITE_COMBIS) return { combis: [], total, tropGrand: true };
+/* ---------- Mots de la balance ---------- */
+function verdict(q) {
+  const p = q.penche, n = Math.abs(p);
+  if (!p) return "Tu hésites encore";
+  const cote = esc(p < 0 ? q.a.nom : q.b.nom);
+  const force = n <= 2 ? "Tu penches légèrement pour" : n <= 4 ? "Tu préfères" : "Sans hésiter :";
+  return `${force} <strong>${cote}</strong>`;
+}
 
-  let combis = [[]];
-  for (const dim of dims) {
-    const suivant = [];
-    for (const c of combis) for (const v of dim.variantes) suivant.push([...c, { dim, v }]);
-    combis = suivant;
-  }
-  const remise = Math.min(Math.max(+d.prix.remise || 0, 0), 100) / 100;
-  const res = combis.map(choix => {
-    const brut = choix.reduce((s, x) => s + (+x.v.prix || 0), 0);
-    const parCritere = {};
-    for (const cr of d.criteres) {
-      const notes = choix.filter(x => x.dim.criteres.includes(cr.id))
-        .map(x => +(x.v.notes[cr.id] ?? 5));
-      if (notes.length) parCritere[cr.id] = notes.reduce((a, b) => a + b, 0) / notes.length;
-    }
-    return { choix, brut, net: brut * (1 - remise), parCritere };
-  });
-  const nets = res.map(r => r.net);
-  const min = Math.min(...nets), max = Math.max(...nets);
-  for (const r of res) {
-    r.notePrix = max === min ? 10 : (max - r.net) / (max - min) * 10;
-    let somme = 0, poids = 0;
-    for (const cr of d.criteres) {
-      if (r.parCritere[cr.id] === undefined || !cr.poids) continue;
-      somme += cr.poids * r.parCritere[cr.id]; poids += +cr.poids;
-    }
-    if (d.prix.poids > 0) { somme += d.prix.poids * r.notePrix; poids += +d.prix.poids; }
-    r.score = poids ? somme / poids : 0;
-    r.horsBudget = d.prix.plafond > 0 && r.net > d.prix.plafond;
-  }
-  res.sort((a, b) => (a.horsBudget - b.horsBudget) || (b.score - a.score) || (a.net - b.net));
-  return { combis: res, total };
+function balanceSVG(p) {
+  const angle = p * 3;  // -15° à +15°
+  return `<svg class="balance" viewBox="0 0 200 56" aria-hidden="true">
+    <rect x="98" y="14" width="4" height="34" fill="var(--texte)"/>
+    <rect x="80" y="47" width="40" height="5" rx="2" fill="var(--texte)"/>
+    <g transform="rotate(${angle} 100 14)">
+      <line x1="30" y1="14" x2="170" y2="14" stroke="var(--texte)" stroke-width="4" stroke-linecap="round"/>
+      <g transform="rotate(${-angle} 30 14)">
+        <line x1="30" y1="14" x2="18" y2="34" stroke="var(--texte)" stroke-width="1.5"/>
+        <line x1="30" y1="14" x2="42" y2="34" stroke="var(--texte)" stroke-width="1.5"/>
+        <path d="M14 34 H46 A16 9 0 0 1 14 34 Z" fill="var(--ocre)"/>
+      </g>
+      <g transform="rotate(${-angle} 170 14)">
+        <line x1="170" y1="14" x2="158" y2="34" stroke="var(--texte)" stroke-width="1.5"/>
+        <line x1="170" y1="14" x2="182" y2="34" stroke="var(--texte)" stroke-width="1.5"/>
+        <path d="M154 34 H186 A16 9 0 0 1 154 34 Z" fill="var(--ocre)"/>
+      </g>
+    </g>
+    <circle cx="100" cy="14" r="5" fill="var(--ocre)"/>
+  </svg>`;
 }
 
 /* ---------- Rendu ---------- */
 const contenu = document.getElementById("contenu");
 
-function reglette(libelle, valeur, attrs) {
-  return `<div class="reglette"><div class="haut"><span>${esc(libelle)}</span><span class="valeur">${valeur}</span></div>
-    <input type="range" min="0" max="10" step="1" value="${valeur}" ${attrs}></div>`;
-}
-
 const INTRO = `<div class="carte intro tete">
   <h2>Bienvenue dans Bilancino</h2>
-  <p>Bilancino t'aide à faire un choix qui se compose de plusieurs décisions. Par exemple, pour des lunettes : quels verres, quel indice, quelle monture.</p>
-  <ol>
-    <li><strong>Choix</strong> : crée une dimension par décision à prendre, avec ses variantes et leur prix. Note chaque variante de 0 à 10 sur les critères qui la concernent.</li>
-    <li><strong>Critères</strong> : règle l'importance de chaque critère et du prix. Ajoute une remise ou un budget si besoin.</li>
-    <li><strong>Classement</strong> : toutes les combinaisons, de la meilleure à la moins bonne. Bouge une réglette et regarde le classement changer.</li>
-  </ol>
-  <p>Pour commencer ta propre décision, touche <strong>+ Nouvelle</strong> en haut.</p>
+  <p>Bilancino t'aide quand un choix se fait en plusieurs petites décisions. Par exemple, pour des lunettes : quels verres, quel indice, quelle monture.</p>
+  <p>Chaque décision est une <strong>question à deux options</strong>. Fais pencher la balance du côté que tu préfères : un peu, beaucoup, ou sans hésiter.</p>
+  <p>En bas, tu vois ton choix complet et ce qu'il coûte. C'est toi qui décides, Bilancino fait juste les additions.</p>
+  <p>Pour ta propre décision, touche <strong>+ Nouvelle</strong> en haut, puis <strong>+ Question</strong>.</p>
   <p class="aide">Tes décisions restent sur ce téléphone. Pour les garder ou les transférer, exporte-les avec le menu ⋯.</p>
   <button class="principal" data-act="introVue">J'ai compris</button>
 </div>`;
 
-function rendreChoix(d) {
-  let h = (etat.introVue ? "" : INTRO) + `<p class="aide">Chaque dimension est un choix à faire. L'appli combine une variante de chaque dimension.</p>`;
-  for (const dim of d.dimensions) {
-    h += `<div class="carte">
-      <div class="ligne"><input type="text" value="${esc(dim.nom)}" data-act="nomDim" data-dim="${dim.id}" aria-label="Nom de la dimension">
-        <button class="danger" data-act="supDim" data-dim="${dim.id}" aria-label="Supprimer la dimension">✕</button></div>
-      <div class="etiquette">Critères concernés</div>
-      <div class="puces">${d.criteres.map(cr =>
-        `<button class="puce ${dim.criteres.includes(cr.id) ? "on" : ""}" data-act="basculer" data-dim="${dim.id}" data-cr="${cr.id}">${esc(cr.nom)}</button>`).join("") || `<span class="aide">Ajoute d'abord des critères.</span>`}</div>`;
-    for (const v of dim.variantes) {
-      h += `<div class="variante">
-        <div class="ligne"><input type="text" value="${esc(v.nom)}" data-act="nomVar" data-dim="${dim.id}" data-var="${v.id}" aria-label="Nom de la variante">
-          <button class="danger" data-act="supVar" data-dim="${dim.id}" data-var="${v.id}" aria-label="Supprimer la variante">✕</button></div>
-        <div class="ligne" style="margin-top:8px"><span class="aide" style="flex:1">Prix (€)</span>
-          <input class="prix" type="number" inputmode="decimal" step="any" value="${v.prix}" data-act="prixVar" data-dim="${dim.id}" data-var="${v.id}"></div>
-        ${d.criteres.filter(cr => dim.criteres.includes(cr.id)).map(cr =>
-          reglette(cr.nom, v.notes[cr.id] ?? 5, `data-act="note" data-dim="${dim.id}" data-var="${v.id}" data-cr="${cr.id}"`)).join("")}
-      </div>`;
-    }
-    h += `<button class="lien" data-act="ajVar" data-dim="${dim.id}">+ Variante</button></div>`;
-  }
-  h += `<button class="principal" data-act="ajDim">+ Dimension</button>`;
-  return h;
-}
-
-function apercu(d) {
-  const { combis, tropGrand } = calculer(d);
-  if (tropGrand || !combis.length) return "";
-  const r = combis[0];
-  return `<div class="carte tete" id="apercu"><div class="aide">En tête en ce moment</div>
-    <div><strong>${r.choix.map(x => esc(x.v.nom)).join(" + ")}</strong></div>
-    <div>${r.score.toFixed(1)} / 10 · ${euros(r.net)}</div></div>`;
-}
-
-function rendreCriteres(d) {
-  let h = `<div id="zoneApercu">${apercu(d)}</div>
-    <p class="aide">Chaque réglette dit à quel point le critère compte pour toi : 0 = peu importe, 10 = essentiel.</p>`;
-  for (const cr of d.criteres) {
-    h += `<div class="carte">
-      <div class="ligne"><input type="text" value="${esc(cr.nom)}" data-act="nomCr" data-cr="${cr.id}" aria-label="Nom du critère">
-        <button class="danger" data-act="supCr" data-cr="${cr.id}" aria-label="Supprimer le critère">✕</button></div>
-      ${reglette("Importance", cr.poids, `data-act="poids" data-cr="${cr.id}"`)}</div>`;
-  }
-  h += `<button class="lien" data-act="ajCr">+ Critère</button>
-    <div class="carte" style="margin-top:10px"><strong>Prix</strong>
-      <p class="aide" style="margin:4px 0">Calculé tout seul : la combinaison la moins chère vaut 10, la plus chère 0.</p>
-      ${reglette("Importance", d.prix.poids, `data-act="poidsPrix"`)}
-      <div class="ligne"><span style="flex:1">Remise (%)</span>
-        <input class="prix" type="number" inputmode="decimal" min="0" max="100" step="any" value="${d.prix.remise || 0}" data-act="remise"></div>
-      <div class="ligne" style="margin-top:8px"><span style="flex:1">Budget max (€)</span>
-        <input class="prix" type="number" inputmode="decimal" min="0" step="any" value="${d.prix.plafond ?? ""}" placeholder="aucun" data-act="plafond"></div>
-    </div>`;
-  return h;
-}
-
-function rendreClassement(d) {
-  const { combis, total, tropGrand } = calculer(d);
-  if (tropGrand) return `<div class="vide">${total.toLocaleString("fr-BE")} combinaisons, c'est trop.<br>Retire quelques variantes (maximum ${LIMITE_COMBIS.toLocaleString("fr-BE")}).</div>`;
-  if (!combis.length) return `<div class="vide">Ajoute des dimensions et des variantes pour voir le classement.</div>`;
-  const nomCr = Object.fromEntries(d.criteres.map(c => [c.id, c.nom]));
-  let h = `<p class="aide">${total} combinaison${total > 1 ? "s" : ""}${d.prix.remise ? ` · remise de ${d.prix.remise} % incluse` : ""}</p>`;
-  combis.slice(0, LIMITE_AFFICHAGE).forEach((r, i) => {
-    h += `<div class="carte ${r.horsBudget ? "hors" : ""}"><div class="rang">
-      <div class="num">${i + 1}</div>
-      <div class="corps">
-        <div><strong>${r.choix.map(x => esc(x.v.nom)).join(" + ")}</strong></div>
-        <div class="barre"><div style="width:${(r.score * 10).toFixed(0)}%"></div></div>
-        <div>${euros(r.net)}${d.prix.remise ? ` <span class="aide">(au lieu de ${euros(r.brut)})</span>` : ""}${r.horsBudget ? ` · <span style="color:var(--rouge)">hors budget</span>` : ""}</div>
-        <details><summary>Détail</summary><ul>
-          ${Object.entries(r.parCritere).map(([id, n]) => `<li>${esc(nomCr[id])} : ${n.toFixed(1)}</li>`).join("")}
-          <li>Prix : ${r.notePrix.toFixed(1)}</li></ul></details>
+function carteQuestion(q) {
+  const choisiA = q.penche < 0, choisiB = q.penche > 0;
+  let h = `<div class="carte question" data-q="${q.id}">
+    <div class="entete"><h2>${esc(q.nom)}</h2>
+      <button class="lien" data-act="editer" data-q="${q.id}">${q.edition ? "OK" : "Modifier"}</button></div>`;
+  if (q.edition) {
+    h += `<div class="edition">
+      <div><label>Question</label><input type="text" value="${esc(q.nom)}" data-act="nomQ" data-q="${q.id}"></div>
+      <div class="deux">
+        <div><label>Option de gauche</label><input type="text" value="${esc(q.a.nom)}" data-act="nomA" data-q="${q.id}"></div>
+        <div><label>Option de droite</label><input type="text" value="${esc(q.b.nom)}" data-act="nomB" data-q="${q.id}"></div>
+        <div><label>Prix (€)</label><input type="number" inputmode="decimal" step="any" value="${q.a.prix}" data-act="prixA" data-q="${q.id}"></div>
+        <div><label>Prix (€)</label><input type="number" inputmode="decimal" step="any" value="${q.b.prix}" data-act="prixB" data-q="${q.id}"></div>
       </div>
-      <div class="score">${r.score.toFixed(1)}</div></div></div>`;
-  });
-  if (combis.length > LIMITE_AFFICHAGE) h += `<p class="aide">Seules les ${LIMITE_AFFICHAGE} premières sont affichées.</p>`;
+      <div><button class="danger" data-act="supQ" data-q="${q.id}">Supprimer cette question</button></div>
+    </div>`;
+  }
+  h += `<div class="plateaux">
+      <div class="plateau ${choisiA ? "choisi" : ""}"><div class="nom">${esc(q.a.nom)}</div><div class="px">${euros(q.a.prix)}</div></div>
+      <div class="plateau droite ${choisiB ? "choisi" : ""}"><div class="nom">${esc(q.b.nom)}</div><div class="px">${euros(q.b.prix)}</div></div>
+    </div>
+    <div class="zoneBalance">${balanceSVG(q.penche)}</div>
+    <input type="range" min="-5" max="5" step="1" value="${q.penche}" data-act="penche" data-q="${q.id}" aria-label="De quel côté penches-tu ?">
+    <div class="verdict">${verdict(q)}</div>
+  </div>`;
+  return h;
+}
+
+function resultat(d) {
+  const remise = Math.min(Math.max(+d.remise || 0, 0), 100) / 100;
+  let brut = 0, minBrut = 0, aTrancher = 0;
+  const lignes = d.questions.map(q => {
+    minBrut += Math.min(+q.a.prix || 0, +q.b.prix || 0);
+    if (!q.penche) { aTrancher++; return `<li>${esc(q.nom)} : <em class="aide">à trancher</em></li>`; }
+    const o = q.penche < 0 ? q.a : q.b;
+    brut += +o.prix || 0;
+    return `<li>${esc(q.nom)} : <strong>${esc(o.nom)}</strong></li>`;
+  }).join("");
+  const net = brut * (1 - remise), ecart = (brut - minBrut) * (1 - remise);
+  let h = `<div class="carte resultat tete" id="resultat"><h2>Ton choix</h2><ul>${lignes}</ul>`;
+  if (aTrancher === d.questions.length) {
+    h += `<p class="aide" style="margin:0">Fais pencher les balances pour voir ton total.</p>`;
+  } else {
+    h += `<div class="total">${euros(net)}</div>`;
+    if (remise) h += `<div class="aide">au lieu de ${euros(brut)}, remise de ${d.remise} % comprise</div>`;
+    if (!aTrancher && ecart > 0.005) h += `<div class="aide">${euros(ecart)} de plus que la combinaison la moins chère</div>`;
+    if (!aTrancher && ecart <= 0.005) h += `<div class="aide">C'est la combinaison la moins chère.</div>`;
+    if (aTrancher) h += `<div class="aide">Encore ${aTrancher} question${aTrancher > 1 ? "s" : ""} à trancher.</div>`;
+  }
+  h += `<div class="ligne" style="margin-top:10px"><span style="flex:1">Remise (%)</span>
+      <input type="number" inputmode="decimal" min="0" max="100" step="any" value="${d.remise || 0}" data-act="remise" style="width:100px"></div>
+    </div>`;
   return h;
 }
 
 function rendre() {
   const d = dec();
-  const sel = document.getElementById("choixDossier");
-  sel.innerHTML = etat.decisions.map(x => `<option value="${x.id}" ${x.id === d.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("");
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("actif", b.dataset.onglet === etat.onglet));
+  document.getElementById("choixDossier").innerHTML = etat.decisions.map(x =>
+    `<option value="${x.id}" ${x.id === d.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("");
   const y = window.scrollY;
-  contenu.innerHTML = etat.onglet === "criteres" ? rendreCriteres(d)
-    : etat.onglet === "classement" ? rendreClassement(d) : rendreChoix(d);
+  contenu.innerHTML = (etat.introVue ? "" : INTRO)
+    + d.questions.map(carteQuestion).join("")
+    + `<button class="principal" data-act="ajQ" style="margin-bottom:14px">+ Question</button>`
+    + `<div id="zoneResultat">${resultat(d)}</div>`;
   window.scrollTo(0, y);
 }
 
-/* ---------- Actions ---------- */
-const trouverDim = (d, id) => d.dimensions.find(x => x.id === id);
-const trouverVar = (dim, id) => dim.variantes.find(x => x.id === id);
-const nombre = v => v === "" ? null : (isNaN(+v) ? 0 : +v);
+function rafraichirQuestion(q) {
+  const carte = contenu.querySelector(`.question[data-q="${q.id}"]`);
+  carte.querySelector(".zoneBalance").innerHTML = balanceSVG(q.penche);
+  carte.querySelector(".verdict").innerHTML = verdict(q);
+  const [pa, pb] = carte.querySelectorAll(".plateau");
+  pa.classList.toggle("choisi", q.penche < 0); pb.classList.toggle("choisi", q.penche > 0);
+}
+const rafraichirResultat = d => { document.getElementById("zoneResultat").innerHTML = resultat(d); };
 
+/* ---------- Actions ---------- */
 contenu.addEventListener("click", e => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
-  const d = dec(), a = b.dataset, dim = a.dim && trouverDim(d, a.dim);
-  switch (a.act) {
+  const d = dec(), q = b.dataset.q && trouverQ(d, b.dataset.q);
+  switch (b.dataset.act) {
     case "introVue": etat.introVue = true; break;
-    case "ajDim": {
-      const n = d.dimensions.length + 1;
-      d.dimensions.push({ id: uid(), nom: "Dimension " + n, criteres: [], variantes: [
-        { id: uid(), nom: "Variante A", prix: 0, notes: {} }] });
-      break;
-    }
-    case "supDim":
-      if (!confirm(`Supprimer « ${dim.nom} » et ses variantes ?`)) return;
-      d.dimensions = d.dimensions.filter(x => x !== dim); break;
-    case "ajVar":
-      dim.variantes.push({ id: uid(), nom: "Variante " + String.fromCharCode(65 + dim.variantes.length % 26), prix: 0, notes: {} }); break;
-    case "supVar": {
-      const v = trouverVar(dim, a.var);
-      if (!confirm(`Supprimer « ${v.nom} » ?`)) return;
-      dim.variantes = dim.variantes.filter(x => x !== v); break;
-    }
-    case "basculer":
-      dim.criteres = dim.criteres.includes(a.cr) ? dim.criteres.filter(x => x !== a.cr) : [...dim.criteres, a.cr]; break;
-    case "ajCr":
-      d.criteres.push({ id: uid(), nom: "Nouveau critère", poids: 5 }); break;
-    case "supCr": {
-      const cr = d.criteres.find(x => x.id === a.cr);
-      if (!confirm(`Supprimer le critère « ${cr.nom} » ?`)) return;
-      d.criteres = d.criteres.filter(x => x !== cr);
-      d.dimensions.forEach(x => { x.criteres = x.criteres.filter(c => c !== cr.id); x.variantes.forEach(v => delete v.notes[cr.id]); });
-      break;
-    }
+    case "ajQ": d.questions.forEach(x => delete x.edition); d.questions.push(nouvelleQuestion()); break;
+    case "editer": if (q.edition) delete q.edition; else q.edition = true; break;
+    case "supQ":
+      if (!confirm(`Supprimer la question « ${q.nom} » ?`)) return;
+      d.questions = d.questions.filter(x => x !== q); break;
     default: return;
   }
   sauver(); rendre();
@@ -364,65 +272,68 @@ contenu.addEventListener("click", e => {
 
 contenu.addEventListener("input", e => {
   const t = e.target, a = t.dataset; if (!a.act) return;
-  const d = dec(), dim = a.dim && trouverDim(d, a.dim), v = dim && a.var && trouverVar(dim, a.var);
+  const d = dec(), q = a.q && trouverQ(d, a.q);
   switch (a.act) {
-    case "nomDim": dim.nom = t.value; break;
-    case "nomVar": v.nom = t.value; break;
-    case "prixVar": v.prix = nombre(t.value) ?? 0; break;
-    case "note": v.notes[a.cr] = +t.value; break;
-    case "nomCr": d.criteres.find(x => x.id === a.cr).nom = t.value; break;
-    case "poids": d.criteres.find(x => x.id === a.cr).poids = +t.value; break;
-    case "poidsPrix": d.prix.poids = +t.value; break;
-    case "remise": d.prix.remise = Math.min(Math.max(nombre(t.value) ?? 0, 0), 100); break;
-    case "plafond": d.prix.plafond = nombre(t.value); break;
+    case "penche": q.penche = +t.value; sauver(); rafraichirQuestion(q); rafraichirResultat(d); return;
+    case "remise": d.remise = Math.min(Math.max(nombre(t.value), 0), 100); break;
+    case "nomQ": q.nom = t.value; t.closest(".question").querySelector("h2").textContent = t.value; break;
+    case "nomA": q.a.nom = t.value; break;
+    case "nomB": q.b.nom = t.value; break;
+    case "prixA": q.a.prix = nombre(t.value); break;
+    case "prixB": q.b.prix = nombre(t.value); break;
     default: return;
   }
-  if (t.type === "range") t.closest(".reglette").querySelector(".valeur").textContent = t.value;
   sauver();
-  const zone = document.getElementById("zoneApercu");
-  if (zone) zone.innerHTML = apercu(d);
+  if (q && a.act !== "nomQ") {
+    const carte = t.closest(".question"), [pa, pb] = carte.querySelectorAll(".plateau");
+    pa.querySelector(".nom").textContent = q.a.nom; pa.querySelector(".px").textContent = euros(q.a.prix);
+    pb.querySelector(".nom").textContent = q.b.nom; pb.querySelector(".px").textContent = euros(q.b.prix);
+    carte.querySelector(".verdict").innerHTML = verdict(q);
+  }
+  if (a.act !== "remise") rafraichirResultat(d);
+  else { // ne pas reconstruire le champ en cours de saisie
+    const zone = document.getElementById("resultat"), champ = zone.querySelector("[data-act=remise]");
+    const tmp = document.createElement("div"); tmp.innerHTML = resultat(d);
+    zone.replaceChildren(...tmp.firstElementChild.childNodes);
+    const nouveau = zone.querySelector("[data-act=remise]"); nouveau.replaceWith(champ); champ.focus();
+  }
 });
 
-document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
-  etat.onglet = b.dataset.onglet; sauver(); window.scrollTo(0, 0); rendre();
-}));
-
-document.getElementById("choixDossier").addEventListener("change", e => {
-  etat.courante = e.target.value; sauver(); rendre();
-});
+/* ---------- Menu ---------- */
+const menu = document.getElementById("menu");
+const fermerMenu = () => menu.classList.remove("ouvert");
+document.getElementById("btnMenu").addEventListener("click", () => menu.classList.toggle("ouvert"));
+document.getElementById("choixDossier").addEventListener("change", e => { etat.courante = e.target.value; sauver(); rendre(); });
 document.getElementById("btnNouveau").addEventListener("click", () => {
   const nom = prompt("Nom de la nouvelle décision :", "Nouvelle décision");
   if (!nom) return;
-  const d = vierge(nom.trim()); etat.decisions.push(d); etat.courante = d.id; etat.onglet = "choix";
-  sauver(); rendre();
+  const d = vierge(nom.trim()); etat.decisions.push(d); etat.courante = d.id;
+  sauver(); window.scrollTo(0, 0); rendre();
 });
-const menu = document.getElementById("menu");
-document.getElementById("btnMenu").addEventListener("click", () => menu.classList.toggle("ouvert"));
 document.getElementById("btnRenommer").addEventListener("click", () => {
   const d = dec(), nom = prompt("Nouveau nom :", d.nom);
   if (nom) { d.nom = nom.trim(); sauver(); rendre(); }
 });
-document.getElementById("btnAide").addEventListener("click", () => {
-  etat.introVue = false; etat.onglet = "choix"; sauver(); menu.classList.remove("ouvert"); window.scrollTo(0, 0); rendre();
-});
 document.getElementById("btnDupliquer").addEventListener("click", () => {
   const d = dec(), nom = prompt("Nom de la copie :", d.nom + " (copie)");
   if (!nom) return;
-  const copie = JSON.parse(JSON.stringify(d));
-  copie.id = uid(); copie.nom = nom.trim();
-  etat.decisions.push(copie); etat.courante = copie.id; etat.onglet = "choix";
-  sauver(); menu.classList.remove("ouvert"); window.scrollTo(0, 0); rendre();
+  const copie = JSON.parse(JSON.stringify(d)); copie.id = uid(); copie.nom = nom.trim();
+  etat.decisions.push(copie); etat.courante = copie.id;
+  sauver(); fermerMenu(); window.scrollTo(0, 0); rendre();
+});
+document.getElementById("btnAide").addEventListener("click", () => {
+  etat.introVue = false; sauver(); fermerMenu(); window.scrollTo(0, 0); rendre();
 });
 document.getElementById("btnSupprimer").addEventListener("click", () => {
   const d = dec();
   if (!confirm(`Supprimer la décision « ${d.nom} » ? Pense à l'exporter avant si tu veux la garder.`)) return;
   etat.decisions = etat.decisions.filter(x => x !== d);
   if (!etat.decisions.length) etat.decisions.push(vierge("Nouvelle décision"));
-  etat.courante = etat.decisions[0].id; sauver(); menu.classList.remove("ouvert"); rendre();
+  etat.courante = etat.decisions[0].id; sauver(); fermerMenu(); rendre();
 });
 document.getElementById("btnExporter").addEventListener("click", () => {
   const d = dec();
-  const blob = new Blob([JSON.stringify({ appli: "Bilancino", version: 1, decision: d }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ appli: "Bilancino", version: 2, decision: d }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "bilancino-" + d.nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-").toLowerCase() + ".json";
@@ -434,15 +345,14 @@ document.getElementById("btnImporter").addEventListener("click", () => fichier.c
 fichier.addEventListener("change", async () => {
   const f = fichier.files[0]; fichier.value = ""; if (!f) return;
   try {
-    const data = JSON.parse(await f.text());
-    const d = data.decision || data;
-    if (!Array.isArray(d.dimensions) || !Array.isArray(d.criteres)) throw new Error();
-    d.prix = Object.assign({ poids: 5, remise: 0, plafond: null }, d.prix);
-    d.id = uid();
+    const data = JSON.parse(await f.text()), d = data.decision || data;
+    if (!Array.isArray(d.questions)) throw new Error();
+    d.questions.forEach(q => { q.id = q.id || uid(); q.penche = +q.penche || 0;
+      q.a = Object.assign({ nom: "Option A", prix: 0 }, q.a); q.b = Object.assign({ nom: "Option B", prix: 0 }, q.b); });
+    d.id = uid(); d.nom = d.nom || "Décision importée"; d.remise = +d.remise || 0;
     if (etat.decisions.some(x => x.nom === d.nom)) d.nom += " (importée)";
-    etat.decisions.push(d); etat.courante = d.id; etat.onglet = "classement";
-    sauver(); menu.classList.remove("ouvert"); rendre();
-  } catch (e) { alert("Ce fichier n'est pas une décision Bilancino."); }
+    etat.decisions.push(d); etat.courante = d.id; sauver(); fermerMenu(); rendre();
+  } catch (e) { alert("Ce fichier n'est pas une décision Bilancino (version à deux options)."); }
 });
 
 rendre();
