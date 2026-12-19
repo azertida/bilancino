@@ -73,6 +73,10 @@
   .vide { text-align: center; color: var(--doux); padding: 30px 10px; }
   .menu { display: none; }
   .menu.ouvert { display: block; }
+  .intro h2 { font-size: 19px; margin: 0 0 6px; }
+  .intro ol { padding-left: 22px; margin: 8px 0; }
+  .intro li { margin-bottom: 6px; }
+  .intro p { margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -90,6 +94,7 @@
       <button id="btnRenommer">Renommer</button>
       <button id="btnDupliquer">Dupliquer</button>
       <button id="btnExporter">Exporter</button>
+      <button id="btnAide">Mode d'emploi</button>
       <button id="btnImporter">Importer</button>
       <button id="btnSupprimer" class="danger">Supprimer</button>
     </div>
@@ -213,8 +218,21 @@ function reglette(libelle, valeur, attrs) {
     <input type="range" min="0" max="10" step="1" value="${valeur}" ${attrs}></div>`;
 }
 
+const INTRO = `<div class="carte intro tete">
+  <h2>Bienvenue dans Bilancino</h2>
+  <p>Bilancino t'aide à faire un choix qui se compose de plusieurs décisions. Par exemple, pour des lunettes : quels verres, quel indice, quelle monture.</p>
+  <ol>
+    <li><strong>Choix</strong> : crée une dimension par décision à prendre, avec ses variantes et leur prix. Note chaque variante de 0 à 10 sur les critères qui la concernent.</li>
+    <li><strong>Critères</strong> : règle l'importance de chaque critère et du prix. Ajoute une remise ou un budget si besoin.</li>
+    <li><strong>Classement</strong> : toutes les combinaisons, de la meilleure à la moins bonne. Bouge une réglette et regarde le classement changer.</li>
+  </ol>
+  <p>Pour commencer ta propre décision, touche <strong>+ Nouvelle</strong> en haut.</p>
+  <p class="aide">Tes décisions restent sur ce téléphone. Pour les garder ou les transférer, exporte-les avec le menu ⋯.</p>
+  <button class="principal" data-act="introVue">J'ai compris</button>
+</div>`;
+
 function rendreChoix(d) {
-  let h = `<p class="aide">Chaque dimension est un choix à faire. L'appli combine une variante de chaque dimension.</p>`;
+  let h = (etat.introVue ? "" : INTRO) + `<p class="aide">Chaque dimension est un choix à faire. L'appli combine une variante de chaque dimension.</p>`;
   for (const dim of d.dimensions) {
     h += `<div class="carte">
       <div class="ligne"><input type="text" value="${esc(dim.nom)}" data-act="nomDim" data-dim="${dim.id}" aria-label="Nom de la dimension">
@@ -311,6 +329,7 @@ contenu.addEventListener("click", e => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const d = dec(), a = b.dataset, dim = a.dim && trouverDim(d, a.dim);
   switch (a.act) {
+    case "introVue": etat.introVue = true; break;
     case "ajDim": {
       const n = d.dimensions.length + 1;
       d.dimensions.push({ id: uid(), nom: "Dimension " + n, criteres: [], variantes: [
@@ -382,6 +401,9 @@ document.getElementById("btnMenu").addEventListener("click", () => menu.classLis
 document.getElementById("btnRenommer").addEventListener("click", () => {
   const d = dec(), nom = prompt("Nouveau nom :", d.nom);
   if (nom) { d.nom = nom.trim(); sauver(); rendre(); }
+});
+document.getElementById("btnAide").addEventListener("click", () => {
+  etat.introVue = false; etat.onglet = "choix"; sauver(); menu.classList.remove("ouvert"); window.scrollTo(0, 0); rendre();
 });
 document.getElementById("btnDupliquer").addEventListener("click", () => {
   const d = dec(), nom = prompt("Nom de la copie :", d.nom + " (copie)");
