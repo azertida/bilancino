@@ -88,6 +88,7 @@
       <button id="btnRenommer">Renommer</button>
       <button id="btnDupliquer">Dupliquer</button>
       <button id="btnExporter">Exporter</button>
+      <button id="btnToutExporter">Tout exporter</button>
       <button id="btnImporter">Importer</button>
       <button id="btnAide">Mode d'emploi</button>
       <button id="btnSupprimer" class="danger">Supprimer</button>
@@ -109,11 +110,11 @@ const nombre = v => (v === "" || isNaN(+v)) ? 0 : +v;
 
 function exemple() {
   return {
-    id: uid(), nom: "Lunettes progressives", remise: 25,
+    id: uid(), nom: "Exemple : un week-end", remise: 0,
     questions: [
-      { id: uid(), nom: "Verres", a: { nom: "MySelf Profile", prix: 1540 }, b: { nom: "Génération précédente", prix: 1320 }, penche: 0 },
-      { id: uid(), nom: "Indice", a: { nom: "1,67", prix: 0 }, b: { nom: "1,6", prix: 0 }, penche: 0 },
-      { id: uid(), nom: "Monture", a: { nom: "Montblanc", prix: 433 }, b: { nom: "Autre monture", prix: 0 }, penche: 0 }
+      { id: uid(), nom: "Transport", a: { nom: "Train", prix: 120 }, b: { nom: "Voiture", prix: 80 }, penche: 0 },
+      { id: uid(), nom: "Logement", a: { nom: "Hôtel", prix: 240 }, b: { nom: "Gîte", prix: 180 }, penche: 0 },
+      { id: uid(), nom: "Samedi soir", a: { nom: "Restaurant", prix: 90 }, b: { nom: "Pique-nique", prix: 25 }, penche: 0 }
     ]
   };
 }
@@ -126,12 +127,9 @@ function nouvelleQuestion() {
 
 let etat;
 try { etat = JSON.parse(localStorage.getItem(CLE)); } catch (e) { etat = null; }
-if (!etat || !Array.isArray(etat.decisions) || !etat.decisions.length) {
-  const d = exemple();
-  etat = { decisions: [d], courante: d.id, introVue: false };
-}
+if (!etat || !Array.isArray(etat.decisions)) etat = { decisions: [], courante: null, introVue: false };
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} };
-const dec = () => etat.decisions.find(d => d.id === etat.courante) || etat.decisions[0];
+const dec = () => etat.decisions.find(d => d.id === etat.courante) || etat.decisions[0] || null;
 const trouverQ = (d, id) => d.questions.find(q => q.id === id);
 
 /* ---------- Mots de la balance ---------- */
@@ -170,10 +168,11 @@ const contenu = document.getElementById("contenu");
 
 const INTRO = `<div class="carte intro tete">
   <h2>Bienvenue dans Bilancino</h2>
-  <p>Bilancino t'aide quand un choix se fait en plusieurs petites décisions. Par exemple, pour des lunettes : quels verres, quel indice, quelle monture.</p>
+  <p>Bilancino t'aide quand un choix se fait en plusieurs petites décisions. Par exemple, pour un week-end : comment y aller, où dormir, où manger.</p>
   <p>Chaque décision est une <strong>question à deux options</strong>. Fais pencher la balance du côté que tu préfères : un peu, beaucoup, ou sans hésiter.</p>
   <p>En bas, tu vois ton choix complet et ce qu'il coûte. C'est toi qui décides, Bilancino fait juste les additions.</p>
-  <p>Pour ta propre décision, touche <strong>+ Nouvelle</strong> en haut, puis <strong>+ Question</strong>.</p>
+  <p>Pour ta propre décision, touche <strong>+ Nouvelle</strong> en haut, puis <strong>+ Question</strong>. Envie de voir d'abord comment ça marche ? Ouvre l'exemple, tu pourras le supprimer ensuite.</p>
+  <p><button data-act="exemple">Voir un exemple</button></p>
   <p class="aide">Tes décisions restent sur ce téléphone. Pour les garder ou les transférer, exporte-les avec le menu ⋯.</p>
   <button class="principal" data-act="introVue">J'ai compris</button>
 </div>`;
@@ -236,6 +235,14 @@ function resultat(d) {
 
 function rendre() {
   const d = dec();
+  if (!d) {
+    document.getElementById("choixDossier").innerHTML = `<option>Aucune décision</option>`;
+    contenu.innerHTML = (etat.introVue ? "" : INTRO) + `<div class="carte vide">
+      <p style="margin-top:0">Tu n'as encore aucune décision.</p>
+      <p>Touche <strong>+ Nouvelle</strong> en haut pour commencer.</p>
+      <button data-act="exemple">Voir un exemple</button></div>`;
+    return;
+  }
   document.getElementById("choixDossier").innerHTML = etat.decisions.map(x =>
     `<option value="${x.id}" ${x.id === d.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("");
   const y = window.scrollY;
@@ -261,6 +268,10 @@ contenu.addEventListener("click", e => {
   const d = dec(), q = b.dataset.q && trouverQ(d, b.dataset.q);
   switch (b.dataset.act) {
     case "introVue": etat.introVue = true; break;
+    case "exemple": {
+      const ex = exemple(); etat.decisions.push(ex); etat.courante = ex.id; etat.introVue = true;
+      sauver(); window.scrollTo(0, 0); rendre(); return;
+    }
     case "ajQ": d.questions.forEach(x => delete x.edition); d.questions.push(nouvelleQuestion()); break;
     case "editer": if (q.edition) delete q.edition; else q.edition = true; break;
     case "supQ":
@@ -312,11 +323,13 @@ document.getElementById("btnNouveau").addEventListener("click", () => {
   sauver(); window.scrollTo(0, 0); rendre();
 });
 document.getElementById("btnRenommer").addEventListener("click", () => {
-  const d = dec(), nom = prompt("Nouveau nom :", d.nom);
+  const d = dec(); if (!d) return;
+  const nom = prompt("Nouveau nom :", d.nom);
   if (nom) { d.nom = nom.trim(); sauver(); rendre(); }
 });
 document.getElementById("btnDupliquer").addEventListener("click", () => {
-  const d = dec(), nom = prompt("Nom de la copie :", d.nom + " (copie)");
+  const d = dec(); if (!d) return;
+  const nom = prompt("Nom de la copie :", d.nom + " (copie)");
   if (!nom) return;
   const copie = JSON.parse(JSON.stringify(d)); copie.id = uid(); copie.nom = nom.trim();
   etat.decisions.push(copie); etat.courante = copie.id;
@@ -326,33 +339,46 @@ document.getElementById("btnAide").addEventListener("click", () => {
   etat.introVue = false; sauver(); fermerMenu(); window.scrollTo(0, 0); rendre();
 });
 document.getElementById("btnSupprimer").addEventListener("click", () => {
-  const d = dec();
+  const d = dec(); if (!d) return;
   if (!confirm(`Supprimer la décision « ${d.nom} » ? Pense à l'exporter avant si tu veux la garder.`)) return;
   etat.decisions = etat.decisions.filter(x => x !== d);
-  if (!etat.decisions.length) etat.decisions.push(vierge("Nouvelle décision"));
-  etat.courante = etat.decisions[0].id; sauver(); fermerMenu(); rendre();
+  etat.courante = etat.decisions[0] ? etat.decisions[0].id : null; sauver(); fermerMenu(); rendre();
 });
-document.getElementById("btnExporter").addEventListener("click", () => {
-  const d = dec();
-  const blob = new Blob([JSON.stringify({ appli: "Bilancino", version: 2, decision: d }, null, 2)], { type: "application/json" });
+function telecharger(objet, nomFichier) {
+  const blob = new Blob([JSON.stringify(objet, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "bilancino-" + d.nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-").toLowerCase() + ".json";
+  a.href = URL.createObjectURL(blob); a.download = nomFichier;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const propre = d => JSON.parse(JSON.stringify(d, (k, v) => k === "edition" ? undefined : v));
+document.getElementById("btnExporter").addEventListener("click", () => {
+  const d = dec(); if (!d) return;
+  telecharger({ appli: "Bilancino", version: 2, decision: propre(d) },
+    "bilancino-" + d.nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-").toLowerCase() + ".json");
+});
+document.getElementById("btnToutExporter").addEventListener("click", () => {
+  if (!etat.decisions.length) { alert("Il n'y a encore aucune décision à exporter."); return; }
+  const jour = new Date().toISOString().slice(0, 10);
+  telecharger({ appli: "Bilancino", version: 2, decisions: etat.decisions.map(propre) }, `bilancino-tout-${jour}.json`);
 });
 const fichier = document.getElementById("fichier");
 document.getElementById("btnImporter").addEventListener("click", () => fichier.click());
 fichier.addEventListener("change", async () => {
   const f = fichier.files[0]; fichier.value = ""; if (!f) return;
   try {
-    const data = JSON.parse(await f.text()), d = data.decision || data;
-    if (!Array.isArray(d.questions)) throw new Error();
-    d.questions.forEach(q => { q.id = q.id || uid(); q.penche = +q.penche || 0;
-      q.a = Object.assign({ nom: "Option A", prix: 0 }, q.a); q.b = Object.assign({ nom: "Option B", prix: 0 }, q.b); });
-    d.id = uid(); d.nom = d.nom || "Décision importée"; d.remise = +d.remise || 0;
-    if (etat.decisions.some(x => x.nom === d.nom)) d.nom += " (importée)";
-    etat.decisions.push(d); etat.courante = d.id; sauver(); fermerMenu(); rendre();
+    const data = JSON.parse(await f.text());
+    const liste = Array.isArray(data.decisions) ? data.decisions : [data.decision || data];
+    if (!liste.length || !liste.every(d => d && Array.isArray(d.questions))) throw new Error();
+    for (const d of liste) {
+      d.questions.forEach(q => { q.id = q.id || uid(); q.penche = +q.penche || 0; delete q.edition;
+        q.a = Object.assign({ nom: "Option A", prix: 0 }, q.a); q.b = Object.assign({ nom: "Option B", prix: 0 }, q.b); });
+      d.id = uid(); d.nom = d.nom || "Décision importée"; d.remise = +d.remise || 0;
+      if (etat.decisions.some(x => x.nom === d.nom)) d.nom += " (importée)";
+      etat.decisions.push(d);
+    }
+    etat.courante = liste[liste.length - 1].id; sauver(); fermerMenu(); rendre();
+    if (liste.length > 1) alert(`${liste.length} décisions importées.`);
   } catch (e) { alert("Ce fichier n'est pas une décision Bilancino (version à deux options)."); }
 });
 
