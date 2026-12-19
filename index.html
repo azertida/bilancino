@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bilancino</title>
-<meta name="theme-color" content="#E8D7A6">
+<meta name="theme-color" content="#D8CCB6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bilancino">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,13 +13,13 @@
 <link rel="icon" href="icon-192.png">
 <style>
   :root {
-    --fond: #E8D7A6;
-    --carte: #F5EBCB;
+    --fond: #D8CCB6;
+    --carte: #EEE8DD;
     --ocre: #7B5617;
-    --ocre-clair: #DCC27F;
+    --ocre-clair: #CDBB98;
     --texte: #3A2B12;
     --doux: #6B5530;
-    --bord: #CDB57A;
+    --bord: #C2B499;
     --rouge: #9A3B22;
   }
   * { box-sizing: border-box; }
@@ -88,6 +88,7 @@
   <div class="menu carte" id="menu" style="margin:10px 0 0">
     <div class="ligne" style="flex-wrap:wrap">
       <button id="btnRenommer">Renommer</button>
+      <button id="btnDupliquer">Dupliquer</button>
       <button id="btnExporter">Exporter</button>
       <button id="btnImporter">Importer</button>
       <button id="btnSupprimer" class="danger">Supprimer</button>
@@ -381,6 +382,14 @@ document.getElementById("btnMenu").addEventListener("click", () => menu.classLis
 document.getElementById("btnRenommer").addEventListener("click", () => {
   const d = dec(), nom = prompt("Nouveau nom :", d.nom);
   if (nom) { d.nom = nom.trim(); sauver(); rendre(); }
+});
+document.getElementById("btnDupliquer").addEventListener("click", () => {
+  const d = dec(), nom = prompt("Nom de la copie :", d.nom + " (copie)");
+  if (!nom) return;
+  const copie = JSON.parse(JSON.stringify(d));
+  copie.id = uid(); copie.nom = nom.trim();
+  etat.decisions.push(copie); etat.courante = copie.id; etat.onglet = "choix";
+  sauver(); menu.classList.remove("ouvert"); window.scrollTo(0, 0); rendre();
 });
 document.getElementById("btnSupprimer").addEventListener("click", () => {
   const d = dec();
