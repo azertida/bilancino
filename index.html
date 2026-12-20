@@ -39,6 +39,7 @@
   button { font: inherit; border: 1px solid var(--bord); background: var(--carte); color: var(--texte);
     border-radius: 10px; padding: 8px 12px; cursor: pointer; }
   button.principal { background: var(--ocre); border-color: var(--ocre); color: #fff; }
+  button.ok { padding: 6px 18px; font-weight: 600; }
   button.lien { border: none; background: none; color: var(--ocre); padding: 6px 4px; }
   button.danger { color: var(--rouge); }
   main { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
@@ -188,7 +189,7 @@ function carteQuestion(q) {
   const choisiA = q.penche < 0, choisiB = q.penche > 0;
   let h = `<div class="carte question" data-q="${q.id}">
     <div class="entete"><h2>${esc(q.nom)}</h2>
-      <button class="lien" data-act="editer" data-q="${q.id}">${q.edition ? "OK" : "Modifier"}</button></div>`;
+      <button class="${q.edition ? "principal ok" : "lien"}" data-act="editer" data-q="${q.id}">${q.edition ? "OK" : "Modifier"}</button></div>`;
   if (q.edition) {
     h += `<div class="edition">
       <div><label>Question</label><input type="text" value="${esc(q.nom)}" data-act="nomQ" data-q="${q.id}"></div>
