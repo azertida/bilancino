@@ -209,16 +209,17 @@ function carteQuestion(q) {
 
 function resultat(d) {
   const remise = Math.min(Math.max(+d.remise || 0, 0), 100) / 100;
-  let brut = 0, minBrut = 0, aTrancher = 0;
+  let brut = 0, minBrut = 0, maxBrut = 0, aTrancher = 0;
   const lignes = d.questions.map(q => {
     minBrut += Math.min(+q.a.prix || 0, +q.b.prix || 0);
+    maxBrut += Math.max(+q.a.prix || 0, +q.b.prix || 0);
     if (!q.penche) { aTrancher++; return `<li>${esc(q.nom)} : <em class="aide">à trancher</em></li>`; }
     const o = q.penche < 0 ? q.a : q.b;
     brut += +o.prix || 0;
     const leger = Math.abs(q.penche) <= 2 ? ` <span class="aide">(hésitation)</span>` : "";
     return `<li>${esc(q.nom)} : <strong>${esc(o.nom)}</strong>${leger}</li>`;
   }).join("");
-  const net = brut * (1 - remise), ecart = (brut - minBrut) * (1 - remise);
+  const net = brut * (1 - remise), ecart = (brut - minBrut) * (1 - remise), economie = (maxBrut - brut) * (1 - remise);
   const avecPrix = d.questions.some(q => +q.a.prix || +q.b.prix);
   let h = `<div class="carte resultat tete" id="resultat"><h2>Ton choix</h2><ul>${lignes}</ul>`;
   if (!avecPrix) {
@@ -230,8 +231,12 @@ function resultat(d) {
   } else {
     h += `<div class="total">${euros(net)}</div>`;
     if (remise) h += `<div class="aide">au lieu de ${euros(brut)}, remise de ${d.remise} % comprise</div>`;
-    if (!aTrancher && ecart > 0.005) h += `<div class="aide">${euros(ecart)} de plus que la combinaison la moins chère</div>`;
-    if (!aTrancher && ecart <= 0.005) h += `<div class="aide">C'est la combinaison la moins chère.</div>`;
+    if (!aTrancher && maxBrut - minBrut > 0.005) {
+      h += ecart > 0.005 ? `<div class="aide">${euros(ecart)} de plus que la combinaison la moins chère</div>`
+                         : `<div class="aide">C'est la combinaison la moins chère.</div>`;
+      h += economie > 0.005 ? `<div class="aide">${euros(economie)} de moins que la combinaison la plus chère</div>`
+                            : `<div class="aide">C'est la combinaison la plus chère.</div>`;
+    }
     if (aTrancher) h += `<div class="aide">Encore ${aTrancher} question${aTrancher > 1 ? "s" : ""} à trancher.</div>`;
   }
   h += `<div class="ligne" style="margin-top:10px"><span style="flex:1">Remise (%)</span>
