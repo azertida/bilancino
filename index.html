@@ -69,6 +69,11 @@
   .resultat h2 { font-size: 19px; margin: 0 0 8px; }
   .resultat ul { margin: 0 0 8px; padding-left: 20px; }
   .resultat .total { font-size: 22px; font-weight: 700; }
+  .ecarts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pastille { border-radius: 999px; padding: 3px 11px; font-size: 15px; line-height: 1.4; }
+  .pastille strong { font-weight: 700; }
+  .pastille.min { background: var(--carte); border: 1px solid var(--bord); color: var(--texte); }
+  .pastille.max { background: var(--ocre); border: 1px solid var(--ocre); color: #fff; }
   .intro h2 { font-size: 19px; margin: 0 0 6px; }
   .intro p { margin: 6px 0; }
 </style>
@@ -143,7 +148,7 @@ function verdict(q) {
 }
 
 function balanceSVG(p) {
-  const angle = p * 3;  // -15° à +15°
+  const angle = p * 1.8;  // -9° à +9° : le plateau levé reste dans le cadre
   return `<svg class="balance" viewBox="0 0 200 56" aria-hidden="true">
     <rect x="98" y="14" width="4" height="34" fill="var(--texte)"/>
     <rect x="80" y="47" width="40" height="5" rx="2" fill="var(--texte)"/>
@@ -232,10 +237,12 @@ function resultat(d) {
     h += `<div class="total">${euros(net)}</div>`;
     if (remise) h += `<div class="aide">au lieu de ${euros(brut)}, remise de ${d.remise} % comprise</div>`;
     if (!aTrancher && maxBrut - minBrut > 0.005) {
-      h += ecart > 0.005 ? `<div class="aide">${euros(ecart)} de plus que la combinaison la moins chère</div>`
-                         : `<div class="aide">C'est la combinaison la moins chère.</div>`;
-      h += economie > 0.005 ? `<div class="aide">${euros(economie)} de moins que la combinaison la plus chère</div>`
-                            : `<div class="aide">C'est la combinaison la plus chère.</div>`;
+      h += `<div class="ecarts">`;
+      h += ecart > 0.005 ? `<span class="pastille min"><strong>+${euros(ecart)}</strong> par rapport à la moins chère</span>`
+                         : `<span class="pastille min">La combinaison la moins chère</span>`;
+      h += economie > 0.005 ? `<span class="pastille max"><strong>−${euros(economie)}</strong> par rapport à la plus chère</span>`
+                            : `<span class="pastille max">La combinaison la plus chère</span>`;
+      h += `</div>`;
     }
     if (aTrancher) h += `<div class="aide">Encore ${aTrancher} question${aTrancher > 1 ? "s" : ""} à trancher.</div>`;
   }
