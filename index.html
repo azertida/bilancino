@@ -86,8 +86,8 @@
     <button id="btnMenu" aria-label="Menu">⋯</button>
   </div>
   <div class="dossier">
-    <select id="choixDossier" aria-label="Décision"></select>
-    <button id="btnNouveau">+ Nouvelle</button>
+    <select id="choixDossier" aria-label="Choix"></select>
+    <button id="btnNouveau">+ Nouveau</button>
   </div>
   <div class="menu carte" id="menu" style="margin:10px 0 0">
     <div class="ligne" style="flex-wrap:wrap">
@@ -175,13 +175,13 @@ const contenu = document.getElementById("contenu");
 
 const INTRO = `<div class="carte intro tete">
   <h2>Bienvenue dans Bilancino</h2>
-  <p>Bilancino t'aide quand un choix se fait en plusieurs petites décisions. Par exemple, pour un week-end : comment y aller, où dormir, où manger.</p>
-  <p>Chaque décision est une <strong>question à deux options</strong>. Fais pencher la balance du côté que tu préfères : un peu, beaucoup, ou sans hésiter.</p>
+  <p>Bilancino t'aide quand un choix se fait en plusieurs petites étapes. Par exemple, pour un week-end : comment y aller, où dormir, où manger.</p>
+  <p>Chaque étape est une <strong>question à deux options</strong>. Fais pencher la balance du côté que tu préfères : un peu, beaucoup, ou sans hésiter.</p>
   <p>En bas, tu vois ton choix complet et ce qu'il coûte. C'est toi qui décides, Bilancino fait juste les additions.</p>
-  <p>Pour ta propre décision, touche <strong>+ Nouvelle</strong> en haut, puis <strong>+ Question</strong>. Envie de voir d'abord comment ça marche ? Ouvre l'exemple, tu pourras le supprimer ensuite.</p>
+  <p>Pour ton propre choix, touche <strong>+ Nouveau</strong> en haut, puis <strong>+ Question</strong>. Envie de voir d'abord comment ça marche ? Ouvre l'exemple, tu pourras le supprimer ensuite.</p>
   <p><button data-act="exemple">Voir un exemple</button></p>
-  <p class="aide">Tes décisions restent sur ce téléphone. Pour les garder ou les transférer, exporte-les avec le menu ⋯.</p>
-  <p><strong>Attention :</strong> si tu retires Bilancino de l'écran d'accueil, tes décisions sont effacées. Fais d'abord un <strong>Tout exporter</strong> (menu ⋯).</p>
+  <p class="aide">Tes choix restent sur ce téléphone. Pour les garder ou les transférer, exporte-les avec le menu ⋯.</p>
+  <p><strong>Attention :</strong> si tu retires Bilancino de l'écran d'accueil, tes choix sont effacés. Fais d'abord un <strong>Tout exporter</strong> (menu ⋯).</p>
   <button class="principal" data-act="introVue">J'ai compris</button>
 </div>`;
 
@@ -256,10 +256,10 @@ function resultat(d) {
 function rendre() {
   const d = dec();
   if (!d) {
-    document.getElementById("choixDossier").innerHTML = `<option>Aucune décision</option>`;
+    document.getElementById("choixDossier").innerHTML = `<option>Aucun choix</option>`;
     contenu.innerHTML = (etat.introVue ? "" : INTRO) + `<div class="carte vide">
-      <p style="margin-top:0">Tu n'as encore aucune décision.</p>
-      <p>Touche <strong>+ Nouvelle</strong> en haut pour commencer.</p>
+      <p style="margin-top:0">Tu n'as encore aucun choix.</p>
+      <p>Touche <strong>+ Nouveau</strong> en haut pour commencer.</p>
       <button data-act="exemple">Voir un exemple</button></div>`;
     return;
   }
@@ -337,7 +337,7 @@ const fermerMenu = () => menu.classList.remove("ouvert");
 document.getElementById("btnMenu").addEventListener("click", () => menu.classList.toggle("ouvert"));
 document.getElementById("choixDossier").addEventListener("change", e => { etat.courante = e.target.value; sauver(); rendre(); });
 document.getElementById("btnNouveau").addEventListener("click", () => {
-  const nom = prompt("Nom de la nouvelle décision :", "Nouvelle décision");
+  const nom = prompt("Nom du nouveau choix :", "Nouveau choix");
   if (!nom) return;
   const d = vierge(nom.trim()); etat.decisions.push(d); etat.courante = d.id;
   sauver(); window.scrollTo(0, 0); rendre();
@@ -360,7 +360,7 @@ document.getElementById("btnAide").addEventListener("click", () => {
 });
 document.getElementById("btnSupprimer").addEventListener("click", () => {
   const d = dec(); if (!d) return;
-  if (!confirm(`Supprimer la décision « ${d.nom} » ? Pense à l'exporter avant si tu veux la garder.`)) return;
+  if (!confirm(`Supprimer « ${d.nom} » et toutes ses questions ? Pense à l'exporter avant si tu veux le garder.`)) return;
   etat.decisions = etat.decisions.filter(x => x !== d);
   etat.courante = etat.decisions[0] ? etat.decisions[0].id : null; sauver(); fermerMenu(); rendre();
 });
@@ -378,7 +378,7 @@ document.getElementById("btnExporter").addEventListener("click", () => {
     "bilancino-" + d.nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-").toLowerCase() + ".json");
 });
 document.getElementById("btnToutExporter").addEventListener("click", () => {
-  if (!etat.decisions.length) { alert("Il n'y a encore aucune décision à exporter."); return; }
+  if (!etat.decisions.length) { alert("Il n'y a encore aucun choix à exporter."); return; }
   const jour = new Date().toISOString().slice(0, 10);
   telecharger({ appli: "Bilancino", version: 2, decisions: etat.decisions.map(propre) }, `bilancino-tout-${jour}.json`);
 });
@@ -393,13 +393,13 @@ fichier.addEventListener("change", async () => {
     for (const d of liste) {
       d.questions.forEach(q => { q.id = q.id || uid(); q.penche = +q.penche || 0; delete q.edition;
         q.a = Object.assign({ nom: "Option A", prix: 0 }, q.a); q.b = Object.assign({ nom: "Option B", prix: 0 }, q.b); });
-      d.id = uid(); d.nom = d.nom || "Décision importée"; d.remise = +d.remise || 0;
-      if (etat.decisions.some(x => x.nom === d.nom)) d.nom += " (importée)";
+      d.id = uid(); d.nom = d.nom || "Choix importé"; d.remise = +d.remise || 0;
+      if (etat.decisions.some(x => x.nom === d.nom)) d.nom += " (importé)";
       etat.decisions.push(d);
     }
     etat.courante = liste[liste.length - 1].id; sauver(); fermerMenu(); rendre();
-    if (liste.length > 1) alert(`${liste.length} décisions importées.`);
-  } catch (e) { alert("Ce fichier n'est pas une décision Bilancino (version à deux options)."); }
+    if (liste.length > 1) alert(`${liste.length} choix importés.`);
+  } catch (e) { alert("Ce fichier n'est pas un choix Bilancino (version à deux options)."); }
 });
 
 rendre();
